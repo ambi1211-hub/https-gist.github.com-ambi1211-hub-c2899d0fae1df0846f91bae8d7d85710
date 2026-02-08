@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>नेपाल सामाजिक सुरक्षा जानकारी</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Mukta', sans-serif; }
+        .chat-h { height: 300px; overflow-y: auto; }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <div class="max-w-md mx-auto bg-white min-h-screen shadow-lg">
+        <header class="bg-indigo-700 p-6 text-white text-center">
+            <h1 class="text-2xl font-bold">बजेट पहरेदार</h1>
+            <p class="text-xs opacity-80">आफ्नो अधिकारको रक्षा आफै गरौं</p>
+        </header>
+
+        <div class="p-4">
+            <div id="out" class="chat-h bg-gray-50 rounded-xl p-4 mb-4 border border-gray-200 text-sm space-y-3">
+                <div class="bg-white p-2 rounded shadow-sm">नमस्ते! म तपाईंलाई भत्ताको बारेमा जानकारी दिन्छु। के सोध्न चाहनुहुन्छ?</div>
+            </div>
+
+            <div class="flex gap-2">
+                <input id="in" type="text" placeholder="यहाँ लेख्नुहोस्..." class="flex-grow border p-3 rounded-lg outline-none">
+                <button onclick="ask()" class="bg-indigo-600 text-white px-4 rounded-lg font-bold">पठाउनुहोस्</button>
+            </div>
+        </div>
+
+        <div class="p-4 grid grid-cols-2 gap-3 text-center">
+            <div class="bg-blue-50 p-3 rounded-lg border border-blue-100">
+                <div class="text-blue-700 font-bold">रु ४,०००</div>
+                <div class="text-[10px]">वृद्ध भत्ता</div>
+            </div>
+            <div class="bg-pink-50 p-3 rounded-lg border border-pink-100">
+                <div class="text-pink-700 font-bold">रु २,६६०</div>
+                <div class="text-[10px]">एकल महिला</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const key = ""; 
+        async function ask() {
+            const i = document.getElementById('in');
+            const o = document.getElementById('out');
+            const txt = i.value.trim();
+            if(!txt) return;
+
+            const u = document.createElement('div');
+            u.className = "text-right";
+            u.innerHTML = `<span class="bg-indigo-100 p-2 rounded inline-block">${txt}</span>`;
+            o.appendChild(u);
+            i.value = "";
+
+            const a = document.createElement('div');
+            a.innerHTML = `<span class="bg-white p-2 rounded shadow-sm inline-block">सोच्दैछ...</span>`;
+            o.appendChild(a);
+            o.scrollTop = o.scrollHeight;
+
+            try {
+                const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${key}`, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({contents: [{parts: [{text: txt}]}], systemInstruction: {parts: [{text: "You are an expert in Nepali Social Security. Respond in simple Nepali only. Focus on facts: 4000 for seniors, 2660 for widows. Be polite."}]}})
+                });
+                const d = await r.json();
+                a.innerHTML = `<span class="bg-white p-2 rounded shadow-sm inline-block">${d.candidates[0].content.parts[0].text}</span>`;
+            } catch(e) { a.innerText = "Error!"; }
+            o.scrollTop = o.scrollHeight;
+        }
+    </script>
+</body>
+</html>
